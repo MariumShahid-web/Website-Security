@@ -1,0 +1,32 @@
+//Fix 2: Implement Input Validation
+//We can add input validation to prevent malicious inputs
+
+using System.Text.RegularExpressions;
+public static bool ValidateInput(string username, string password)
+{
+    if (!Regex.IsMatch(username, @"^[a-zA-Z0-9_]{3,20}$")) return false;
+    if (password.Length < 6) return false;
+    return true;
+}
+Now, integrate it into the secure login function:
+public static string SecureLoginWithValidation(string username, string password)
+{
+    if (!ValidateInput(username, password))
+    {
+        return "Invalid input";
+    }
+    using (SqlConnection conn = new SqlConnection("Data Source=.;Initial Catalog=UsersDB;Integrated Security=True"))
+    {
+        conn.Open();
+        string query = "SELECT * FROM Users WHERE Username = @Username AND Password = @Password;";
+        SqlCommand cmd = new SqlCommand(query, conn);
+        cmd.Parameters.AddWithValue("@Username", username);
+        cmd.Parameters.AddWithValue("@Password", password);
+        SqlDataReader reader = cmd.ExecuteReader();
+        if (reader.Read())
+        {
+            return "Login successful";
+        }
+        return "Invalid credentials";
+    }
+}

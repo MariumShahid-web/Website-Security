@@ -1,0 +1,22 @@
+Example 2: Testing the Security Fix
+Step 1: Test the Vulnerable Code
+
+Try entering the following username and password in the insecure function:
+
+Username: ' OR '1'='1
+
+Password: (leave blank)
+
+Expected Result (Vulnerable Code):
+
+The attacker bypasses authentication and logs in without valid credentials.
+
+Step 2: Test the Secured Code
+
+Use the same attack on the secure function:
+
+SecureLoginWithValidation("' OR '1'='1", "");
+
+Expected Result (Secure Code):
+
+The input fails validation, and login is denied. Even if validation is skipped, parameterized queries prevent injection.

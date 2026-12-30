@@ -1,0 +1,28 @@
+Task 1: Secure an E-Commerce Search Feature
+Instructions:
+
+An e-commerce website has an insecure product search function:
+
+string query = $"SELECT * FROM Products WHERE Name LIKE '%{searchTerm}%';";
+SqlCommand cmd = new SqlCommand(query, conn);
+cmd.ExecuteReader();
+
+
+Step 1: Vulnerability Analysis
+
+If searchTerm contains %'; DROP TABLE Products; --, the query executes unintended SQL commands.
+
+Step 2: Secure Code using Parameterized Queries:
+
+string query = "SELECT * FROM Products WHERE Name LIKE @SearchTerm;";
+SqlCommand cmd = new SqlCommand(query, conn);
+cmd.Parameters.AddWithValue("@SearchTerm", "%" + searchTerm + "%");
+
+Step 3: Add Input Validation:
+
+public static bool ValidateSearch(string searchTerm)
+{
+    return Regex.IsMatch(searchTerm, @"^[a-zA-Z0-9 ]{1,50}$");
+}
+
+

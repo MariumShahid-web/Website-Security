@@ -1,0 +1,18 @@
+//Vulnerable code  becuse of weak email and password
+
+using System.Data.SqlClient;
+public static string Login(string username, string password)
+{
+    using (SqlConnection conn = new SqlConnection("Data Source=.;Initial Catalog=UsersDB;Integrated Security=True"))
+    {
+        conn.Open();
+        string query = $"SELECT * FROM Users WHERE Username = '{username}' AND Password = '{password}';";
+        SqlCommand cmd = new SqlCommand(query, conn);
+        SqlDataReader reader = cmd.ExecuteReader();
+        if (reader.Read())
+        {
+            return "Login successful";
+        }
+        return "Invalid credentials";
+    }
+}

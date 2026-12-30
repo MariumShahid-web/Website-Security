@@ -1,0 +1,19 @@
+//Step 2: Applying Secure Coding Practices
+//Fix 1: Use Parameterized Queries
+public static string SecureLogin(string username, string password)
+{
+    using (SqlConnection conn = new SqlConnection("Data Source=.;Initial Catalog=UsersDB;Integrated Security=True"))
+    {
+        conn.Open();
+        string query = "SELECT * FROM Users WHERE Username = @Username AND Password = @Password;";
+        SqlCommand cmd = new SqlCommand(query, conn);
+        cmd.Parameters.AddWithValue("@Username", username);
+        cmd.Parameters.AddWithValue("@Password", password);
+        SqlDataReader reader = cmd.ExecuteReader();
+        if (reader.Read())
+        {
+            return "Login successful (secure code)";
+        }
+        return "Invalid credentials";
+    }
+}

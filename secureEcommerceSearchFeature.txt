@@ -1,0 +1,27 @@
+Task 1: Secure an E-Commerce Search Feature
+Instructions:
+
+An e-commerce website has an insecure product search function:
+
+string query = $"SELECT * FROM Products WHERE Name LIKE '%{searchTerm}%';";
+SqlCommand cmd = new SqlCommand(query, conn);
+cmd.ExecuteReader();
+
+Step 1: Vulnerability Analysis
+
+If searchTerm contains %'; DROP TABLE Products; --, the query can be manipulated to execute unintended SQL commands.
+
+This allows attackers to extract sensitive data or modify the database by injecting SQL commands.
+
+Task 2: Secure a User Registration Form
+Instructions:
+
+A user registration form inserts data into a database without sanitization:
+
+string query = $"INSERT INTO Users (Username, Password) VALUES ('{username}', '{password}');";
+SqlCommand cmd = new SqlCommand(query, conn);
+cmd.ExecuteNonQuery();
+
+Step 1: Vulnerability Analysis:
+
+A malicious user can register with '); DROP TABLE Users; -- to delete the entire Users table.

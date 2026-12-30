@@ -1,0 +1,98 @@
+Answer Key for Task 1:
+1. Vulnerability Analysis:
+
+If searchTerm contains %' OR '1'='1, the query returns all products instead of just matching ones. Attackers can use this to extract sensitive data.
+
+2. Secure Code using Parameterized Queries:
+
+123
+string query = "SELECT * FROM Products WHERE Name LIKE @SearchTerm;";
+SqlCommand cmd = new SqlCommand(query, conn);
+cmd.Parameters.AddWithValue("@SearchTerm", "%" + searchTerm + "%");
+3. Adding Input Validation:
+
+2223242526192021161718141511121389106734512
+using System.Text.RegularExpressions;
+public static bool ValidateSearch(string searchTerm)
+{
+    return Regex.IsMatch(searchTerm, @"^[a-zA-Z0-9 ]{1,50}$");
+}
+Final secure function:
+public static string SearchProduct(string searchTerm)
+{
+    if (!ValidateSearch(searchTerm))
+    {
+…        {
+            Console.WriteLine(reader["Name"].ToString());
+        }
+        return "Search completed";
+    }
+}
+Answer Key for Task 2:
+1. Vulnerability Analysis:
+
+By injecting '); DROP TABLE Users; --, attackers can execute destructive SQL commands that alter the database schema or delete data.
+
+2. Secure Code using Parameterized Queries:
+
+1234
+string query = "INSERT INTO Users (Username, Password) VALUES (@Username, @Password);";
+SqlCommand cmd = new SqlCommand(query, conn);
+cmd.Parameters.AddWithValue("@Username", username);
+cmd.Parameters.AddWithValue("@Password", password);
+3. Adding Input Validation:
+
+1234567
+using System.Text.RegularExpressions;
+public static bool ValidateRegistration(string username, string password)
+{
+    if (!Regex.IsMatch(username, @"^[a-zA-Z0-9_]{3,20}$")) return false;
+    if (password.Length < 8 || !Regex.IsMatch(password, @"[A-Z]") || !Regex.IsMatch(password, @"[0-9]")) return false;
+    return true;
+}
+Final secure function:
+
+1234567891011121314151617
+public static string RegisterUser(string username, string password)
+{
+    if (!ValidateRegistration(username, password))
+    {
+        return "Invalid registration details";
+    }
+    using (SqlConnection conn = new SqlConnection("Data Source=.;Initial Catalog=UsersDB;Integrated Security=True"))
+    {
+        conn.Open();
+        string query = "INSERT INTO Users (Username, Password) VALUES (@Username, @Password);";
+
+
+
+
+
+Introduction
+This reading provides a guide on mitigating SQL injection by emphasizing secure coding practices, including input validation, parameterized queries, and the use of ORM (Object-Relational Mapping) tools.
+
+Key Concepts
+SQL Injection Attack Overview
+Attackers manipulate user inputs to exploit vulnerabilities in dynamically constructed SQL queries. This can lead to bypassing authentication, extracting sensitive data, or executing destructive commands like deleting database tables.
+
+Input Validation
+Ensures user inputs conform to expected formats and types before processing, preventing harmful data from reaching the system.
+
+Example: A registration form that only accepts properly formatted email addresses.
+
+Parameterized Queries
+Separates SQL commands from user inputs, ensuring inputs are treated strictly as data.
+
+Example: Using prepared statements (SELECT * FROM Users WHERE Username = @username) in a Node.js environment with the mysql2 library.
+
+Prevents attackers from executing malicious SQL commands like OR 1=1.
+
+ORM Tools
+Frameworks like Hibernate or Entity Framework abstract database interactions and automate query generation.
+
+By parameterizing queries internally, they reduce vulnerabilities inherent in raw SQL usage.
+
+ORM tools also allow for role-based database access permissions, adding another layer of security.
+
+Conclusion
+Combining input validation, parameterized queries, and ORM tools creates robust defenses against SQL injection. Proactive strategies like these are essential for maintaining the integrity and security of web applications.
